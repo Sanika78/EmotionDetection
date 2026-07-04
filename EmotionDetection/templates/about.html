@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-4">
+                <h2 class="fw-bold mb-3">About This Project</h2>
+                <p>This application uses a Bidirectional LSTM neural network to predict the emotion behind a short piece of text. The system preprocesses the input, tokenizes it, and classifies it into one of six emotion labels.</p>
+                <p>It includes a Flask web interface, SQLite-based prediction history, model training utilities, and evaluation metrics such as precision, recall, F1 score, and confusion matrix.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Supported Emotions</h4>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">Joy 😊</li>
+                    <li class="list-group-item">Sadness 😢</li>
+                    <li class="list-group-item">Anger 😠</li>
+                    <li class="list-group-item">Fear 😨</li>
+                    <li class="list-group-item">Love ❤️</li>
+                    <li class="list-group-item">Surprise 😲</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

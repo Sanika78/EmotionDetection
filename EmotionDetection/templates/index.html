@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-lg border-0 rounded-4 hero-card">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="display-6 fw-bold mb-3">Detect Emotion from Text</h1>
+                <p class="text-muted mb-4">Enter a sentence and let the Bi-LSTM model classify the emotion with confidence.</p>
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="text" class="form-label fw-semibold">Your text</label>
+                        <textarea class="form-control" id="text" name="text" rows="6" placeholder="Example: I got selected for the internship!" required>{{ request.form.get('text', '') }}</textarea>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button type="submit" class="btn btn-primary px-4">Predict Emotion</button>
+                        <button type="button" id="clearBtn" class="btn btn-outline-secondary">Clear</button>
+                        <button type="button" id="copyBtn" class="btn btn-outline-info">Copy Result</button>
+                    </div>
+                    <div class="row g-2 text-muted small">
+                        <div class="col-md-6">Word count: <span id="wordCount">{{ word_count }}</span></div>
+                        <div class="col-md-6">Character count: <span id="charCount">{{ char_count }}</span></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-lg border-0 rounded-4 result-card">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-3">Prediction</h3>
+                {% if result %}
+                    <div class="prediction-box p-3 rounded-3 mb-3">
+                        <p class="mb-2"><strong>Emotion:</strong> {{ result.emotion }}</p>
+                        <p class="mb-2"><strong>Confidence:</strong> {{ result.confidence }}%</p>
+                        <p class="mb-0"><strong>Emoji:</strong> {{ result.emoji }}</p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-success btn-sm" onclick="downloadResult('{{ result.emotion }}', '{{ result.confidence }}', '{{ result.emoji }}')">Download as PDF</button>
+                        <button class="btn btn-outline-dark btn-sm" onclick="exportHistoryCsv()">Export History CSV</button>
+                    </div>
+                {% else %}
+                    <div class="text-muted">No prediction yet. Try entering a sentence above.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-6">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Recent History</h4>
+                <ul class="list-group">
+                    {% for item in history %}
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-semibold">{{ item.predicted_emotion }}</div>
+                                <small class="text-muted">{{ item.input_text[:45] }}{% if item.input_text|length > 45 %}...{% endif %}</small>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">{{ item.confidence }}%</span>
+                        </li>
+                    {% else %}
+                        <li class="list-group-item text-muted">No history yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Model Metrics</h4>
+                {% if metrics %}
+                    <ul class="list-group">
+                        <li class="list-group-item">Accuracy: <strong>{{ metrics.accuracy }}</strong></li>
+                        <li class="list-group-item">Precision: <strong>{{ metrics.precision }}</strong></li>
+                        <li class="list-group-item">Recall: <strong>{{ metrics.recall }}</strong></li>
+                        <li class="list-group-item">F1 Score: <strong>{{ metrics.f1_score }}</strong></li>
+                    </ul>
+                {% else %}
+                    <div class="text-muted">Train the model first using the training script.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if metrics %}
+<div class="card shadow border-0 rounded-4 mt-4">
+    <div class="card-body p-4">
+        <h4 class="fw-bold mb-3">Training Visualization</h4>
+        <img src="{{ url_for('static', filename='images/training_history.png') }}" class="img-fluid rounded" alt="Training history" />
+    </div>
+</div>
+{% endif %}
+{% endblock %}
